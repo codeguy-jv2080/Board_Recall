@@ -1,0 +1,17 @@
+{
+  "identifier": "app.boardrecall.installed",
+  "bundle": {
+    "resources": {
+      "../THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES.md",
+      "../.build/webview-extracted/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.50.x64/": "WebViewRuntime/"
+    },
+    "windows": {
+      "webviewInstallMode": {
+        "type": "skip"
+      },
+      "nsis": {
+        "compression": "zlib"
+      }
+    }
+  }
+}

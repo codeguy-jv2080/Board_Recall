@@ -1,0 +1,12 @@
+{
+  "identifier": "main",
+  "description": "Local practice window and explicit user-selected backup files",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "dialog:allow-open",
+    "dialog:allow-save",
+    "fs:allow-read-text-file",
+    "fs:allow-write-text-file"
+  ]
+}

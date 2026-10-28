@@ -1,0 +1,149 @@
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.help-dialog {
+  padding: 0;
+  width: min(880px, calc(100% - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 16px 60px #0006;
+}
+.help-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.help-dialog::backdrop {
+  background: #0008;
+}
+.help-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.help-header h1 {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: -0.5px;
+}
+.help-content {
+  overflow: auto;
+  min-height: 0;
+  padding: 18px 20px 24px;
+  overscroll-behavior: contain;
+}
+.help-content p,
+.help-content li {
+  line-height: 1.55;
+}
+.help-content p {
+  margin-bottom: 14px;
+}
+.help-content h2 {
+  margin: 26px 0 12px;
+  font-size: 20px;
+  scroll-margin-top: 12px;
+}
+.help-content h3 {
+  margin: 22px 0 10px;
+  scroll-margin-top: 12px;
+}
+.help-content ul,
+.help-content ol {
+  padding-left: 24px;
+}
+.help-content li {
+  margin-bottom: 8px;
+}
+.help-content code {
+  font:
+    0.95em ui-monospace,
+    Consolas,
+    monospace;
+  overflow-wrap: anywhere;
+}
+.help-content a {
+  color: var(--accent-text);
+  text-underline-offset: 3px;
+}
+.help-intro {
+  color: var(--muted);
+}
+.help-topics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 18px;
+}
+.help-topics a {
+  padding: 8px 0;
+  line-height: 1.35;
+}
+.help-table {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 14px 0;
+}
+.help-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: inherit;
+}
+.help-table th,
+.help-table td {
+  padding: 10px;
+  text-align: left;
+  vertical-align: top;
+  border: 1px solid var(--border);
+  line-height: 1.45;
+}
+.help-table th {
+  background: var(--hover);
+}
+.help-content details {
+  margin-top: 24px;
+}
+.help-content summary {
+  cursor: pointer;
+  color: var(--accent-text);
+  padding: 10px 0;
+}
+html:has(.help-dialog[open]) {
+  overflow: hidden;
+}
+@media (max-width: 650px) {
+  .header-actions {
+    gap: 6px;
+  }
+  .header-actions > button {
+    padding: 5px 9px;
+    min-height: 32px;
+    font-size: 12px;
+  }
+  .help-header {
+    padding: 10px 14px;
+  }
+  .help-content {
+    padding: 14px 14px 20px;
+    font-size: 14px;
+  }
+  .help-content h2 {
+    font-size: 18px;
+  }
+  .help-topics {
+    grid-template-columns: 1fr;
+  }
+  .help-table th,
+  .help-table td {
+    padding: 8px;
+    min-width: 100px;
+  }
+}

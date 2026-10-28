@@ -1,0 +1,11 @@
+{
+  "identifier": "app.boardrecall.portable",
+  "bundle": {
+    "active": false,
+    "windows": {
+      "webviewInstallMode": {
+        "type": "skip"
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "identifier": "app.boardrecall.android",
+  "app": { "windows": [{ "label": "main", "title": "Board Recall" }] },
+  "bundle": { "targets": "all" }
+}

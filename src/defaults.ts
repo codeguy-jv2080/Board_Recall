@@ -1,0 +1,40 @@
+import type { AppData, Progress, Settings } from "./types";
+export const defaults: Settings = {
+  theme: "light",
+  skills: ["neighbor", "diagonal"],
+  orientation: "white",
+  visibility: "visible",
+  order: "both",
+  anchor: "all",
+  previewSeconds: 3,
+  challengeSeconds: 0,
+  strategy: "sweep",
+  supporting: true,
+  coldCount: 8,
+};
+export const newProgress = (): Progress => ({
+  presentations: 0,
+  completed: 0,
+  firstCorrect: 0,
+  firstIncorrect: 0,
+  assisted: 0,
+  retries: 0,
+  skipped: 0,
+  interrupted: 0,
+  validTimings: [],
+  lastAttempt: null,
+  lastUnassistedCorrect: null,
+  successDays: [],
+  nextReview: null,
+  streak: 0,
+  lastFailure: null,
+});
+export const newData = (): AppData => ({
+  format: "board-recall",
+  schemaVersion: 1,
+  settings: { ...defaults, skills: [...defaults.skills] },
+  progress: {},
+  attempts: [],
+  sweeps: {},
+  sessions: [],
+});

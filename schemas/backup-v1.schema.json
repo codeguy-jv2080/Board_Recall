@@ -1,0 +1,428 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Board Recall backup v1",
+  "description": "Native validation additionally checks geometry, chronology, references and duplicate IDs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "version", "exportedAt", "data"],
+  "properties": {
+    "format": {
+      "const": "board-recall-backup"
+    },
+    "version": {
+      "const": 1
+    },
+    "exportedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "schemaVersion",
+        "settings",
+        "progress",
+        "attempts",
+        "sweeps",
+        "sessions"
+      ],
+      "properties": {
+        "format": {
+          "const": "board-recall"
+        },
+        "schemaVersion": {
+          "const": 1
+        },
+        "settings": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "skills",
+            "orientation",
+            "visibility",
+            "order",
+            "anchor",
+            "theme",
+            "previewSeconds",
+            "challengeSeconds",
+            "strategy",
+            "supporting",
+            "coldCount"
+          ],
+          "properties": {
+            "skills": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "enum": [
+                  "name",
+                  "color",
+                  "neighbor",
+                  "neighbor-color",
+                  "neighbors-all",
+                  "diagonal",
+                  "line"
+                ]
+              }
+            },
+            "orientation": {
+              "enum": ["white", "black"]
+            },
+            "visibility": {
+              "enum": ["visible", "preview", "hidden"]
+            },
+            "order": {
+              "enum": ["outward", "reverse", "both"]
+            },
+            "anchor": {
+              "type": "string",
+              "pattern": "^(all|[a-h][1-8])$"
+            },
+            "theme": {
+              "enum": ["light", "dark"]
+            },
+            "previewSeconds": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 30
+            },
+            "challengeSeconds": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 86400
+            },
+            "strategy": {
+              "enum": ["balanced", "sweep", "neighbors", "anchors"]
+            },
+            "supporting": {
+              "type": "boolean"
+            },
+            "coldCount": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 64
+            }
+          }
+        },
+        "progress": {
+          "type": "object",
+          "maxProperties": 8848,
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "presentations",
+              "completed",
+              "firstCorrect",
+              "firstIncorrect",
+              "assisted",
+              "retries",
+              "skipped",
+              "interrupted",
+              "validTimings",
+              "lastAttempt",
+              "lastUnassistedCorrect",
+              "successDays",
+              "nextReview",
+              "streak",
+              "lastFailure"
+            ],
+            "properties": {
+              "presentations": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "completed": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "firstCorrect": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "firstIncorrect": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "assisted": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "retries": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "skipped": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "interrupted": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "validTimings": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "lastAttempt": {
+                "type": ["string", "null"],
+                "format": "date-time"
+              },
+              "lastUnassistedCorrect": {
+                "type": ["string", "null"],
+                "format": "date-time"
+              },
+              "successDays": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "format": "date"
+                }
+              },
+              "nextReview": {
+                "type": ["string", "null"],
+                "format": "date-time"
+              },
+              "streak": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "lastFailure": {
+                "type": ["string", "null"],
+                "format": "date-time"
+              }
+            }
+          }
+        },
+        "attempts": {
+          "type": "array",
+          "maxItems": 1000000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "itemId",
+              "sessionId",
+              "questionId",
+              "at",
+              "localDay",
+              "response",
+              "expected",
+              "result",
+              "first",
+              "assisted",
+              "interrupted",
+              "responseMs",
+              "timingValid",
+              "cause"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "itemId": {
+                "type": "string"
+              },
+              "sessionId": {
+                "type": "string"
+              },
+              "questionId": {
+                "type": "string"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "localDay": {
+                "type": "string",
+                "format": "date"
+              },
+              "response": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                "maxItems": 1024
+              },
+              "expected": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1,
+                "maxItems": 8
+              },
+              "result": {
+                "enum": ["correct", "incorrect", "incomplete", "skipped"]
+              },
+              "first": {
+                "type": "boolean"
+              },
+              "assisted": {
+                "type": "boolean"
+              },
+              "interrupted": {
+                "type": "boolean"
+              },
+              "responseMs": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "timingValid": {
+                "type": "boolean"
+              },
+              "cause": {
+                "enum": ["submit", "expiry", "skip"]
+              }
+            }
+          }
+        },
+        "sweeps": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["pending", "completed", "cycle", "sinceUnseen"],
+            "properties": {
+              "pending": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "completed": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "cycle": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sinceUnseen": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "sessions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "started",
+              "ended",
+              "activeMs",
+              "kind",
+              "scope",
+              "itemIds"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "started": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "ended": {
+                "type": ["string", "null"],
+                "format": "date-time"
+              },
+              "activeMs": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "kind": {
+                "enum": ["practice", "cold"]
+              },
+              "scope": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "skills",
+                  "orientation",
+                  "visibility",
+                  "order",
+                  "anchor"
+                ],
+                "properties": {
+                  "skills": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "enum": [
+                        "name",
+                        "color",
+                        "neighbor",
+                        "neighbor-color",
+                        "neighbors-all",
+                        "diagonal",
+                        "line"
+                      ]
+                    }
+                  },
+                  "orientation": {
+                    "enum": ["white", "black"]
+                  },
+                  "visibility": {
+                    "enum": ["visible", "preview", "hidden"]
+                  },
+                  "order": {
+                    "enum": ["outward", "reverse", "both"]
+                  },
+                  "anchor": {
+                    "type": "string",
+                    "pattern": "^(all|[a-h][1-8])$"
+                  }
+                }
+              },
+              "itemIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "anchorCycle": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["pending", "cycle", "lastAnchor"],
+          "properties": {
+            "pending": {
+              "type": "array",
+              "maxItems": 63,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-h][1-8]$"
+              }
+            },
+            "cycle": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "lastAnchor": {
+              "type": "string",
+              "pattern": "^[a-h][1-8]$"
+            }
+          }
+        }
+      }
+    }
+  }
+}
