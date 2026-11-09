@@ -1,5 +1,16 @@
 # Verification
 
+Windows shortcut update, packaging completed 2026-11-09 (version 1.0.10):
+
+- Windows shortcuts: V aliases H; Spacebar activates Continue and R activates Retry when their buttons are available. Holding a review shortcut does not repeat the action. Existing file/rank shortcuts, text fields, modifiers and Android behavior are preserved. README and in-app Help document the shortcuts.
+- All 121 core and DOM tests passed. Both Windows executables passed all 84 packaged checks at 1024×720, including V, H, numpad ranks, R and Spacebar. The tests start with empty, isolated SQLite storage.
+- The prior installer smoke failure was a test race: it checked the finished screen after the end timestamp was assigned but before persistence and rendering completed. The test now waits for the existing end operation to finish. Timed-round application behavior is unchanged.
+- Installer and portable packages are complete in their established locations. The portable package finished through the normal packaging script after the earlier file lock cleared. The portable ZIP passes integrity checks and its executable hash matches the tested portable executable.
+- Package contents exclude private data, and both editions include the bundled runtime and required notices. The 257 runtime files match the required runtime. Current file hashes are recorded in release/SHA256.json.
+- The Android APK and existing portable data match their pre-build SHA-256 hashes. No Android rebuild, data migration or automatic backup was performed.
+
+Prior full-release verification:
+
 Version 1.0.10, verified on 2026-10-28. Package hashes and sizes are recorded in release/SHA256.json.
 
 - Shared core and DOM tests: 111 passed across 14 files. No-repeat covers exactly 64 anchors per round, stops before question 65, and starts a fresh 64-anchor queue after completion, timeout, manual ending, or reopening. Tests cover Timed and Untimed, final-answer review and Retry, save failure, stopped clocks, explicit restart, and preserved coverage/settings.

@@ -7,7 +7,6 @@ import {
   restoreBackup,
   resetProgress,
 } from "./platform/native";
-import { retry } from "./core/question-state";
 export async function smoke(app: App) {
   const checks: string[] = [];
   const layout: Record<string, unknown> = {
@@ -120,6 +119,26 @@ export async function smoke(app: App) {
     });
     app.render();
     await app.begin(false);
+    for (const key of ["v", "h"]) {
+      app.root.dispatchEvent(
+        new KeyboardEvent("keydown", { key, bubbles: true }),
+      );
+      app.root.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "8",
+          code: "Numpad8",
+          location: 3,
+          bubbles: true,
+        }),
+      );
+      check(
+        app.q!.entry.join() === "h8",
+        `Windows ${key.toUpperCase()} shortcut selects h-file with numpad rank`,
+      );
+      app.root.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Backspace", bubbles: true }),
+      );
+    }
     check(
       visible(".board"),
       "Entire practice board fits viewport without scrolling",
@@ -161,7 +180,16 @@ export async function smoke(app: App) {
       persisted.data?.attempts.length === 1,
       "SQLite reload retains the attempt",
     );
-    retry(app.q!, 3);
+    const retryQuestionId = app.q!.id;
+    app.root.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "r", bubbles: true }),
+    );
+    check(
+      app.q!.id === retryQuestionId &&
+        app.q!.phase === "answer" &&
+        app.q!.entry.length === 0,
+      "Windows R shortcut retries the same question and clears its answer",
+    );
     app.q!.entry = ["a1", "h8", "a2"];
     await app.submit();
     check(
@@ -332,6 +360,19 @@ export async function smoke(app: App) {
         app.q!.lastAttempt?.result === "incorrect" &&
         app.autoAdvance === null,
       "Incorrect completed timed entry stays for review",
+    );
+    const continuedQuestionId = app.q!.id;
+    app.root.dispatchEvent(
+      new KeyboardEvent("keydown", { key: " ", code: "Space", bubbles: true }),
+    );
+    const continueDeadline = performance.now() + 5000;
+    while (app.busy && performance.now() < continueDeadline)
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    check(
+      app.q!.id !== continuedQuestionId &&
+        app.q!.phase === "answer" &&
+        !app.busy,
+      "Windows Spacebar shortcut continues to the next question",
     );
     await app.end();
     const latest = app.session!.id;
@@ -734,7 +775,8 @@ export async function smoke(app: App) {
     }
     app.session!.activeMs = app.limitMs;
     app.tick();
-    for (let n = 0; n < 100 && !app.session!.ended; n++)
+    // End sets the timestamp before saving and rendering the finished round.
+    for (let n = 0; n < 100 && (!app.session!.ended || app.ending); n++)
       await new Promise((resolve) => setTimeout(resolve, 20));
     check(
       !!app.session!.ended &&

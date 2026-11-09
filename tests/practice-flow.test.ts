@@ -59,6 +59,213 @@ it("runs entry, grading, feedback, next question and orientation locking", async
   expect(a.screen).toBe("practice");
   expect(a.data.attempts.at(-1)?.result).toBe("skipped");
 });
+it.each(["Windows installed", "Windows portable"])(
+  "%s accepts V and H with every numpad rank",
+  async (edition) => {
+    const app = new App(document.getElementById("test-app")!);
+    await app.start();
+    app.edition = edition;
+    await app.begin(false);
+    for (const key of ["v", "V", "h", "H"]) {
+      app.q!.entry = [];
+      for (let rank = 1; rank <= 8; rank++) {
+        app.root.dispatchEvent(
+          new KeyboardEvent("keydown", { key, bubbles: true }),
+        );
+        expect(app.q!.partial).toBe("h");
+        app.root.dispatchEvent(
+          new KeyboardEvent("keydown", {
+            key: String(rank),
+            code: `Numpad${rank}`,
+            location: 3,
+            bubbles: true,
+          }),
+        );
+      }
+      expect(app.q!.entry).toEqual([
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "h5",
+        "h6",
+        "h7",
+        "h8",
+      ]);
+    }
+    app.q!.entry = [];
+    for (const key of "abcdefgh") {
+      app.key(new KeyboardEvent("keydown", { key }));
+      app.key(new KeyboardEvent("keydown", { key: "1", code: "Digit1" }));
+    }
+    expect(app.q!.entry).toEqual([
+      "a1",
+      "b1",
+      "c1",
+      "d1",
+      "e1",
+      "f1",
+      "g1",
+      "h1",
+    ]);
+    for (const modifier of ["ctrlKey", "altKey", "metaKey"]) {
+      app.key(new KeyboardEvent("keydown", { key: "v", [modifier]: true }));
+      expect(app.q!.partial).toBe("");
+    }
+    const input = app.root.querySelector<HTMLInputElement>("#answer-text")!;
+    const typing = new KeyboardEvent("keydown", {
+      key: "v",
+      bubbles: true,
+      cancelable: true,
+    });
+    input.dispatchEvent(typing);
+    expect(typing.defaultPrevented).toBe(false);
+    expect(app.q!.partial).toBe("");
+  },
+);
+it("does not add the V alias to Android", async () => {
+  const app = new App(document.getElementById("test-app")!);
+  await app.start();
+  app.edition = "Android";
+  await app.begin(false);
+  app.key(new KeyboardEvent("keydown", { key: "v" }));
+  expect(app.q!.partial).toBe("");
+  app.key(new KeyboardEvent("keydown", { key: "h" }));
+  app.key(
+    new KeyboardEvent("keydown", { key: "8", code: "Numpad8", location: 3 }),
+  );
+  expect(app.q!.entry).toEqual(["h8"]);
+});
+it.each(["Windows installed", "Windows portable"])(
+  "%s supports Spacebar Continue and R Retry without held-key repeats",
+  async (edition) => {
+    const app = new App(document.getElementById("test-app")!);
+    await app.start();
+    app.edition = edition;
+    await app.begin(false);
+    const id = app.q!.id;
+    for (const key of [" ", "r"]) {
+      app.key(new KeyboardEvent("keydown", { key }));
+      expect(app.q!.id).toBe(id);
+      expect(app.q!.phase).toBe("answer");
+    }
+    for (const key of ["r", "R"]) {
+      app.q!.entry = answer(app.q!.item);
+      await app.submit();
+      const held = new KeyboardEvent("keydown", {
+        key,
+        repeat: true,
+        cancelable: true,
+      });
+      app.key(held);
+      expect(held.defaultPrevented).toBe(true);
+      expect(app.q!.phase).toBe("feedback");
+      app.key(new KeyboardEvent("keydown", { key }));
+      expect(app.q!.id).toBe(id);
+      expect(app.q!.phase).toBe("answer");
+      expect(app.q!.entry).toEqual([]);
+    }
+    app.q!.entry = answer(app.q!.item);
+    await app.submit();
+    expect(app.data.attempts.map((a) => a.first)).toEqual([true, false, false]);
+    const held = new KeyboardEvent("keydown", {
+      key: " ",
+      repeat: true,
+      cancelable: true,
+    });
+    app.key(held);
+    expect(held.defaultPrevented).toBe(true);
+    expect(app.q!.id).toBe(id);
+    const space = new KeyboardEvent("keydown", {
+      key: " ",
+      code: "Space",
+      cancelable: true,
+    });
+    app.key(space);
+    await vi.waitFor(() => expect(app.busy).toBe(false));
+    expect(space.defaultPrevented).toBe(true);
+    expect(app.q!.id).not.toBe(id);
+    expect(app.q!.phase).toBe("answer");
+  },
+);
+it.each([" ", "r"])(
+  "review shortcut %j respects text entry, modifiers and disabled buttons",
+  async (key) => {
+    const app = new App(document.getElementById("test-app")!);
+    await app.start();
+    app.edition = "Windows installed";
+    await app.begin(false);
+    app.q!.entry = answer(app.q!.item);
+    await app.submit();
+    const id = app.q!.id;
+    for (const modifier of ["ctrlKey", "altKey", "metaKey"]) {
+      app.key(new KeyboardEvent("keydown", { key, [modifier]: true }));
+      expect(app.q!.id).toBe(id);
+      expect(app.q!.phase).toBe("feedback");
+    }
+    const input = document.createElement("input");
+    app.root.append(input);
+    const typing = new KeyboardEvent("keydown", {
+      key,
+      bubbles: true,
+      cancelable: true,
+    });
+    input.dispatchEvent(typing);
+    expect(typing.defaultPrevented).toBe(false);
+    expect(app.q!.phase).toBe("feedback");
+    const button = app.root.querySelector<HTMLButtonElement>(
+      `[data-action="${key === " " ? "continue" : "retry"}"]`,
+    )!;
+    button.disabled = true;
+    app.key(new KeyboardEvent("keydown", { key }));
+    expect(app.q!.id).toBe(id);
+    expect(app.q!.phase).toBe("feedback");
+  },
+);
+it("does not add review shortcuts to Android", async () => {
+  const app = new App(document.getElementById("test-app")!);
+  await app.start();
+  app.edition = "Android";
+  await app.begin(false);
+  await app.submit();
+  const id = app.q!.id;
+  for (const key of ["r", " "]) app.key(new KeyboardEvent("keydown", { key }));
+  expect(app.q!.id).toBe(id);
+  expect(app.q!.phase).toBe("feedback");
+});
+it("R cancels pending timed advance and keeps the retry on the same question", async () => {
+  const app = await timedApp();
+  app.edition = "Windows portable";
+  app.q!.entry = answer(app.q!.item);
+  await app.submit();
+  const id = app.q!.id;
+  expect(app.autoAdvance).not.toBeNull();
+  app.key(new KeyboardEvent("keydown", { key: "r" }));
+  await vi.advanceTimersByTimeAsync(500);
+  expect(app.autoAdvance).toBeNull();
+  expect(app.q!.id).toBe(id);
+  expect(app.q!.phase).toBe("answer");
+});
+it("review shortcuts cannot restart an expired round or retry cold recall", async () => {
+  const app = new App(document.getElementById("test-app")!);
+  await app.start();
+  app.edition = "Windows installed";
+  await app.begin(true);
+  await app.submit();
+  const coldId = app.q!.id;
+  app.key(new KeyboardEvent("keydown", { key: "r" }));
+  expect(app.q!.id).toBe(coldId);
+  expect(app.q!.phase).toBe("feedback");
+  await app.end();
+  await app.begin(false);
+  await app.submit();
+  app.expired = true;
+  app.render();
+  const id = app.q!.id;
+  for (const key of ["r", " "]) app.key(new KeyboardEvent("keydown", { key }));
+  expect(app.q!.id).toBe(id);
+  expect(app.q!.phase).toBe("feedback");
+});
 it("expires exactly once and freezes entry", async () => {
   const a = new App(document.getElementById("test-app")!);
   await a.start();

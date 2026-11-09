@@ -103,6 +103,8 @@ Set a fixed order under **Advanced settings → Sequence order**: **Anchor towar
 
 - **Coordinate buttons:** choose a file, then a rank. For `e5`, tap **e**, then **5**. Repeat for each square of a ray in the required order.
 - **Keyboard:** type coordinates separated by spaces or commas, such as `e5 f6 g7 h8`. On phones or short windows, expand **Keyboard entry** when it is collapsed to show the text field. You can also use letter/number keys as shortcuts when the text field is not focused.
+- **Windows shortcut:** in the installed and portable editions, **V** also selects the **h-file**, exactly like **H**. Both keys work with ranks **1–8**, including the numpad with Num Lock on. This shortcut applies outside text fields; typed coordinates still use `h`, such as `h8`.
+- **Windows review shortcuts:** **Spacebar** activates **Continue**, and **R** activates **Retry this question**, when the corresponding button is available. These shortcuts do not affect text fields. Holding a key does not repeatedly advance or retry.
 - **Edit before checking:** tap an entered coordinate to replace it. **Backspace** removes the current partial entry or the last coordinate; **Clear** empties the answer.
 - **Untimed:** press **Submit** to check your answer. Enter in the text field also submits. Review the answer, then press **Continue** for the next question.
 - **Timed:** an answer is checked automatically once all required coordinates and color choices are complete. Correct answers advance automatically after brief feedback. Incorrect answers stay on screen for examination; press **Continue** when ready. Partial entries wait for completion. **Check now** lets you submit early, including an incomplete answer.

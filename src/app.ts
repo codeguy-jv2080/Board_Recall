@@ -495,7 +495,6 @@ export class App {
     if (
       this.helpOpen ||
       !this.q ||
-      this.q.phase !== "answer" ||
       this.session?.ended ||
       this.busy ||
       this.saveFailed ||
@@ -506,7 +505,22 @@ export class App {
       e.altKey
     )
       return;
-    const k = e.key.toLowerCase();
+    let k = e.key.toLowerCase();
+    const windows = ["Windows installed", "Windows portable"].includes(
+      this.edition,
+    );
+    if (windows && this.q.phase === "feedback" && (k === " " || k === "r")) {
+      const button = this.root.querySelector<HTMLButtonElement>(
+        `[data-action="${k === " " ? "continue" : "retry"}"]`,
+      );
+      if (button && !button.disabled) {
+        e.preventDefault();
+        if (!e.repeat) void this.click(button);
+      }
+      return;
+    }
+    if (this.q.phase !== "answer") return;
+    if (k === "v" && windows) k = "h";
     if (/^[a-h]$/.test(k) && this.q.item.skill !== "color") {
       chooseFile(this.q, k);
       e.preventDefault();
