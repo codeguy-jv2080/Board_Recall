@@ -1,18 +1,18 @@
 [
   {
     "file": "release/windows-installer/Board Recall Setup.exe",
-    "sha256": "4eb1a95ffcf1e14cbf89050593e77e2ab407eeb36427088efe32848705cc461f",
-    "bytes": 314681833
+    "sha256": "a45179bfd3dc5a79c9654bb66b498ce0250338398223db9acc9afd7dadd52930",
+    "bytes": 314689205
   },
   {
     "file": "release/windows-portable/Board Recall Portable.zip",
-    "sha256": "cb3a31810c5d13a30a947d9a40e2b94a8ec0bb776147a9c9ec22ede9692082c6",
-    "bytes": 305506689
+    "sha256": "adc9da02791cc6ce4033856100317a1e6857d4e363891011722cf62f61f4e4b3",
+    "bytes": 305507156
   },
   {
     "file": "release/windows-portable/Board Recall/Board Recall.exe",
-    "sha256": "e4e33ba512e80c5ff1dba845161f05070f9781d507560899a59743c5c742eea6",
-    "bytes": 13281792
+    "sha256": "25806a7b422baaa461a49b408029cf28625fba36637dd630c38333179826cfde",
+    "bytes": 13283840
   },
   {
     "file": "release/android/Board Recall.apk",

@@ -1,5 +1,12 @@
 # Verification
 
+Windows color shortcuts, completed 2026-11-14 (version 1.0.10):
+
+- L selects Light and D selects Dark in the Windows Square color drill, in either case. Timed correct answers advance automatically; incorrect answers stay for review. Untimed answers still require Submit. Held keys do not repeat answers, and D remains the d-file key in coordinate drills. README and bundled Help document the shortcuts.
+- All 136 core/DOM tests and TypeScript checks passed. Both rebuilt Windows executables passed all 97 hidden packaged checks at 1024×720, including L/D, timed and untimed behavior, held keys, V/H, numpad ranks, R and Spacebar. Tests use empty, isolated SQLite storage.
+- The installer, portable ZIP and portable executable were updated in their established locations. ZIP integrity, required runtime files, private-data exclusion, executable path checks and the ZIP executable hash passed. The existing installed executable was updated in place and its hash matched the tested installer executable.
+- Android APK, GitHub workflows, installed user data and portable user data match their pre-build hashes. No data migration, automatic backup or recovery copy was created. Current package hashes are recorded in `release/SHA256.json`.
+
 Android two-thumb keypad update, rebuilt 2026-11-11 (version 1.0.10):
 
 - Android file and rank buttons form two side-by-side 2-column × 4-row pads, filled vertically: A/E, B/F, C/G, D/H and 1/5, 2/6, 3/7, 4/8. Labels are larger and keys use the available answer-area height; Light/Dark answers remain below. Compact layouts keep entered answers and actions visible, without changing the visible board dimensions. Windows retains its existing layout and shortcuts.
