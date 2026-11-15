@@ -33,7 +33,7 @@ export function answerControls(q: Question) {
   const disabled = q.phase !== "answer";
   const d = disabled ? "disabled" : "";
   if (q.item.skill === "color") return colorChoices(q);
-  return `<details class="keyboard-entry"><summary>Keyboard entry</summary><label class="field"><span class="sr-only">Enter coordinates</span><input id="answer-text" maxlength="512" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${q.timed ? "Enter coordinates · checks automatically" : "Type coordinates, then Submit"}" value="${esc([...q.entry, ...(q.partial ? [q.partial] : [])].join(" "))}" ${d}></label></details><div id="chips" class="chips">${chips(q)}</div><p id="partial" class="partial" aria-live="polite">${esc(entryHint(q))}</p><div class="coordinate-pad" aria-label="File buttons">${"abcdefgh"
+  return `<details class="keyboard-entry"><summary>Keyboard entry</summary><label class="field"><span class="sr-only">Enter coordinates</span><input id="answer-text" maxlength="512" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${q.timed ? "Enter coordinates · checks automatically" : "Type coordinates, then Submit"}" value="${esc([...q.entry, ...(q.partial ? [q.partial] : [])].join(" "))}" ${d}></label></details><div id="chips" class="chips">${chips(q)}</div><p id="partial" class="partial" aria-live="polite">${esc(entryHint(q))}</p><div class="coordinate-pads"><div class="coordinate-pad" role="group" aria-label="File buttons">${"abcdefgh"
     .split("")
     .map(
       (f) =>
@@ -41,12 +41,12 @@ export function answerControls(q: Question) {
     )
     .join(
       "",
-    )}</div><div class="coordinate-pad" aria-label="Rank buttons">${"12345678"
+    )}</div><div class="coordinate-pad" role="group" aria-label="Rank buttons">${"12345678"
     .split("")
     .map((r) => `<button data-rank="${r}" ${d}>${r}</button>`)
     .join(
       "",
-    )}</div>${["neighbor-color", "neighbors-all"].includes(q.item.skill) ? `<div class="neighbor-color-answer"><span id="neighbor-color-label">${esc(colorLabel(q))}</span>${colorChoices(q)}</div>` : ""}<div class="entry-actions"><button data-action="backspace" ${d}>⌫ Backspace</button><button data-action="clear" ${d}>Clear</button></div>`;
+    )}</div></div><div class="answer-tools">${["neighbor-color", "neighbors-all"].includes(q.item.skill) ? `<div class="neighbor-color-answer"><span id="neighbor-color-label">${esc(colorLabel(q))}</span>${colorChoices(q)}</div>` : ""}<div class="entry-actions"><button data-action="backspace" ${d}>⌫ Backspace</button><button data-action="clear" ${d}>Clear</button></div></div>`;
 }
 
 function colorChoices(q: Question) {

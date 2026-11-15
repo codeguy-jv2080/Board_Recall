@@ -1,5 +1,14 @@
 # Verification
 
+Android two-thumb keypad update, rebuilt 2026-11-11 (version 1.0.10):
+
+- Android file and rank buttons form two side-by-side 2-column × 4-row pads, filled vertically: A/E, B/F, C/G, D/H and 1/5, 2/6, 3/7, 4/8. Labels are larger and keys use the available answer-area height; Light/Dark answers remain below. Compact layouts keep entered answers and actions visible, without changing the visible board dimensions. Windows retains its existing layout and shortcuts.
+- All 125 core/DOM tests and TypeScript checks passed. The server-free headless Chromium layout suite passed 4,872 scenarios across 320×568, 360×640, 390×780, 412×860, 640×360, 780×390 and 860×412 CSS viewports. It covers every drill, both board orientations, timed/untimed, preview, hidden/visible/revealed boards, full ray and neighbor entries, and cold recall. It verifies zero entry scrolling, board-size preservation, and unchanged Windows geometry against commit 8c19448.
+- Three representative two-pad screenshots were visually checked for clipped or overlapping labels, entered answers, color choices and action buttons. The vertical ordering then passed the same full headless geometry suite. The updated APK was installed in place on the connected phone and its installed SHA-256 verified against the canonical APK; physical-phone visual/touch checks remain manual.
+- Rebuilt the universal APK in `release/android/Board Recall.apk` using the existing signing identity (certificate SHA-256 `77ddabc82f180a329623b57af7fe4c0deecd4bc3c99b9e9a16dc9fdff8c26792`). ARM64, ARMv7 and x86-64 builds, release lint, signature, 16 KiB alignment, archive integrity, required files and private-data exclusion passed. The current APK hash is in `release/SHA256.json`.
+- Windows installer, portable ZIP and portable executable hashes are unchanged. No storage, grading, progress, native system-bar handling, signing identity or GitHub workflow changes were made.
+- Re-run layout verification with `node scripts/check-android-layout.mjs`; its baseline is pinned to the pre-change commit and its isolated output stays in `.build/android-keypad-layout`.
+
 Windows shortcut update, packaging completed 2026-11-09 (version 1.0.10):
 
 - Windows shortcuts: V aliases H; Spacebar activates Continue and R activates Retry when their buttons are available. Holding a review shortcut does not repeat the action. Existing file/rank shortcuts, text fields, modifiers and Android behavior are preserved. README and in-app Help document the shortcuts.

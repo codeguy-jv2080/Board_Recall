@@ -612,6 +612,8 @@ export class App {
   render() {
     if (!this.ready) return;
     document.documentElement.dataset.theme = this.data.settings.theme;
+    document.documentElement.dataset.platform =
+      this.edition === "Android" ? "android" : "windows";
     const active = this.screen === "practice" && !this.session?.ended;
     const scrollToStart =
       this.renderedScreen !== this.screen ||
@@ -628,6 +630,7 @@ export class App {
       this.root.querySelector<HTMLDetailsElement>(".keyboard-entry");
     if (keyboard)
       keyboard.open =
+        this.edition !== "Android" &&
         window.innerWidth > 650 &&
         !(
           ["neighbor-color", "neighbors-all"].includes(
