@@ -520,6 +520,16 @@ export class App {
       return;
     }
     if (this.q.phase !== "answer") return;
+    if (windows && this.q.item.skill === "color" && (k === "l" || k === "d")) {
+      const button = this.root.querySelector<HTMLButtonElement>(
+        `[data-color="${k === "l" ? "light" : "dark"}"]`,
+      );
+      if (button && !button.disabled) {
+        e.preventDefault();
+        if (!e.repeat) void this.click(button);
+      }
+      return;
+    }
     if (k === "v" && windows) k = "h";
     if (/^[a-h]$/.test(k) && this.q.item.skill !== "color") {
       chooseFile(this.q, k);

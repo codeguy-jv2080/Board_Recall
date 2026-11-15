@@ -119,7 +119,7 @@ export async function smoke(app: App) {
     });
     app.render();
     await app.begin(false);
-    for (const key of ["v", "h"]) {
+    for (const key of ["v", "h", "d"]) {
       app.root.dispatchEvent(
         new KeyboardEvent("keydown", { key, bubbles: true }),
       );
@@ -132,8 +132,8 @@ export async function smoke(app: App) {
         }),
       );
       check(
-        app.q!.entry.join() === "h8",
-        `Windows ${key.toUpperCase()} shortcut selects h-file with numpad rank`,
+        app.q!.entry.join() === `${key === "d" ? "d" : "h"}8`,
+        `Windows ${key.toUpperCase()} shortcut selects ${key === "d" ? "d" : "h"}-file with numpad rank`,
       );
       app.root.dispatchEvent(
         new KeyboardEvent("keydown", { key: "Backspace", bubbles: true }),
@@ -388,6 +388,113 @@ export async function smoke(app: App) {
         app.root.querySelector("main")!.lastElementChild === report,
       "Latest report is collapsed only at the bottom of setup",
     );
+    Object.assign(app.data.settings, {
+      skills: ["color"],
+      visibility: "hidden",
+      supporting: true,
+      strategy: "sweep",
+      anchor: "a1",
+      challengeSeconds: 0,
+    });
+    app.screen = "home";
+    app.render();
+    await app.begin(false);
+    const untimedColorId = app.q!.id;
+    const colorAttempts = app.data.attempts.length;
+    const pressColorKey = (key: string, repeat = false) => {
+      const event = new KeyboardEvent("keydown", {
+        key,
+        repeat,
+        bubbles: true,
+        cancelable: true,
+      });
+      app.root.dispatchEvent(event);
+      return event;
+    };
+    for (const [key, choice] of [
+      ["l", "light"],
+      ["D", "dark"],
+      ["L", "light"],
+      ["d", "dark"],
+    ]) {
+      const event = pressColorKey(key);
+      check(
+        event.defaultPrevented &&
+          app.q!.entry.join() === choice &&
+          app.root
+            .querySelector(`[data-color="${choice}"]`)!
+            .getAttribute("aria-pressed") === "true" &&
+          app.q!.id === untimedColorId &&
+          app.q!.phase === "answer" &&
+          app.data.attempts.length === colorAttempts,
+        `Windows ${key} selects ${choice} through the existing button without submitting untimed practice`,
+      );
+    }
+    pressColorKey("L", true);
+    check(
+      app.q!.entry.join() === "dark" &&
+        app.data.attempts.length === colorAttempts,
+      "Held color shortcut does not change the selected answer",
+    );
+    await app.submit();
+    check(
+      app.q!.lastAttempt?.result === "correct" &&
+        app.data.attempts.length === colorAttempts + 1,
+      "Untimed keyboard color selection is graded only on Submit",
+    );
+    await app.end();
+    for (const [anchor, key, expected] of [
+      ["a2", "L", "light"],
+      ["a1", "D", "dark"],
+    ]) {
+      Object.assign(app.data.settings, { anchor, challengeSeconds: 60 });
+      await app.begin(false);
+      const timedColorId = app.q!.id;
+      const beforeCount = app.data.attempts.length;
+      pressColorKey(key);
+      const correctDeadline = performance.now() + 5000;
+      while (
+        (app.q!.id === timedColorId || app.busy) &&
+        performance.now() < correctDeadline
+      )
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      check(
+        app.q!.id !== timedColorId &&
+          app.q!.phase === "answer" &&
+          !app.busy &&
+          app.data.attempts.length === beforeCount + 1 &&
+          app.data.attempts.at(-1)?.result === "correct" &&
+          app.data.attempts.at(-1)?.response.join() === expected,
+        `Windows ${key} grades the correct timed color and advances automatically`,
+      );
+      const nextColorId = app.q!.id;
+      pressColorKey(key, true);
+      check(
+        app.q!.entry.length === 0 &&
+          app.q!.id === nextColorId &&
+          app.data.attempts.length === beforeCount + 1,
+        `Held ${key} cannot answer the next question after automatic advance`,
+      );
+      pressColorKey(expected === "light" ? "d" : "l");
+      const wrongDeadline = performance.now() + 5000;
+      while (
+        (app.busy || app.q!.phase !== "feedback") &&
+        performance.now() < wrongDeadline
+      )
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      await new Promise((resolve) => setTimeout(resolve, 350));
+      check(
+        app.q!.id === nextColorId &&
+          app.q!.phase === "feedback" &&
+          app.autoAdvance === null &&
+          app.q!.lastAttempt?.result === "incorrect" &&
+          app.data.attempts.length === beforeCount + 2,
+        `Incorrect keyboard color answer stays on the same question for review (${expected} expected)`,
+      );
+      await app.end();
+    }
+    app.screen = "home";
+    app.render();
     const settingsBeforeReset = JSON.stringify(app.data.settings);
     await app.click(
       app.root.querySelector<HTMLElement>('[data-action="dashboard"]')!,

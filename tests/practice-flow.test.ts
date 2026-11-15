@@ -22,9 +22,29 @@ vi.mock("../src/platform/files", () => ({
 import { App } from "../src/app";
 import { newData } from "../src/defaults";
 import { answer } from "../src/core/geometry";
+const keyListeners: {
+  listener: EventListenerOrEventListenerObject;
+  capture: boolean;
+}[] = [];
 beforeEach(() => {
   vi.useFakeTimers();
   vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+  // App.start registers a document listener. Remove each test's app listeners
+  // afterwards so old Windows apps cannot consume a later app's key events.
+  const addListener = document.addEventListener.bind(document);
+  vi.spyOn(document, "addEventListener").mockImplementation(
+    (type, listener, options) => {
+      if (type === "keydown")
+        keyListeners.push({
+          listener,
+          capture:
+            typeof options === "boolean"
+              ? options
+              : (options?.capture ?? false),
+        });
+      addListener(type, listener, options);
+    },
+  );
   mocks.save.mockReset();
   mocks.save.mockResolvedValue(undefined);
   mocks.reset.mockReset();
@@ -36,6 +56,8 @@ beforeEach(() => {
   document.body.innerHTML = '<div id="test-app"></div>';
 });
 afterEach(() => {
+  for (const { listener, capture } of keyListeners.splice(0))
+    document.removeEventListener("keydown", listener, capture);
   vi.clearAllTimers();
   vi.useRealTimers();
   vi.restoreAllMocks();
@@ -436,6 +458,203 @@ it.each([true, false])(
       await app.submit();
       expect(app.data.attempts[0].result).toBe("correct");
     }
+  },
+);
+async function colorShortcutApp(edition: string, timed = false, anchor = "a1") {
+  const data = newData();
+  Object.assign(data.settings, {
+    skills: ["color"],
+    supporting: true,
+    anchor,
+    challengeSeconds: timed ? 60 : 0,
+  });
+  mocks.load.mockResolvedValue({ data, edition, revision: 0 });
+  const app = new App(document.getElementById("test-app")!);
+  await app.start();
+  await app.begin(false);
+  return app;
+}
+function colorKey(app: App, key: string, options: KeyboardEventInit = {}) {
+  const event = new KeyboardEvent("keydown", {
+    key,
+    bubbles: true,
+    cancelable: true,
+    ...options,
+  });
+  app.root.dispatchEvent(event);
+  return event;
+}
+it.each(["Windows installed", "Windows portable"])(
+  "%s maps L/D in either case to the existing color buttons without submitting untimed answers",
+  async (edition) => {
+    const app = await colorShortcutApp(edition);
+    const id = app.q!.id;
+    const click = vi.spyOn(app, "click");
+    for (const [key, choice] of [
+      ["l", "light"],
+      ["D", "dark"],
+      ["L", "light"],
+      ["d", "dark"],
+    ]) {
+      const button = app.root.querySelector<HTMLButtonElement>(
+        `[data-color="${choice}"]`,
+      )!;
+      const event = colorKey(app, key);
+      expect(event.defaultPrevented).toBe(true);
+      expect(click).toHaveBeenLastCalledWith(button);
+      expect(app.q!.entry).toEqual([choice]);
+      expect(button.getAttribute("aria-pressed")).toBe("true");
+    }
+    await vi.advanceTimersByTimeAsync(500);
+    expect(app.q!.id).toBe(id);
+    expect(app.q!.phase).toBe("answer");
+    expect(app.data.attempts).toHaveLength(0);
+    await app.submit();
+    expect(app.data.attempts[0]).toMatchObject({
+      result: "correct",
+      timed: false,
+      response: ["dark"],
+    });
+    await app.end();
+  },
+);
+it.each([
+  ["Windows installed", "a1"],
+  ["Windows installed", "a2"],
+  ["Windows portable", "a1"],
+  ["Windows portable", "a2"],
+])(
+  "%s color keys advance correct timed answers, ignore held keys, and retain wrong answers (%s)",
+  async (edition, anchor) => {
+    const app = await colorShortcutApp(edition, true, anchor);
+    const id = app.q!.id;
+    const expected = answer(app.q!.item)[0];
+    const key = expected === "light" ? "L" : "D";
+    colorKey(app, key);
+    await vi.advanceTimersByTimeAsync(500);
+    expect(app.q!.id).not.toBe(id);
+    expect(app.q!.phase).toBe("answer");
+    expect(app.data.attempts).toHaveLength(1);
+    expect(app.data.attempts[0]).toMatchObject({
+      result: "correct",
+      timed: true,
+      response: [expected],
+    });
+    const nextId = app.q!.id;
+    const held = colorKey(app, key, { repeat: true });
+    await vi.advanceTimersByTimeAsync(500);
+    expect(held.defaultPrevented).toBe(true);
+    expect(app.q!.id).toBe(nextId);
+    expect(app.q!.entry).toEqual([]);
+    expect(app.data.attempts).toHaveLength(1);
+    const wrong = answer(app.q!.item)[0] === "light" ? "d" : "l";
+    colorKey(app, wrong);
+    await vi.advanceTimersByTimeAsync(500);
+    expect(app.q!.id).toBe(nextId);
+    expect(app.q!.phase).toBe("feedback");
+    expect(app.autoAdvance).toBeNull();
+    expect(app.data.attempts).toHaveLength(2);
+    expect(app.data.attempts[1].result).toBe("incorrect");
+    await app.end();
+  },
+);
+it.each(["Windows installed", "Windows portable"])(
+  "%s color shortcuts respect entry, phase, help, storage, modifier and disabled-button guards",
+  async (edition) => {
+    const app = await colorShortcutApp(edition);
+    const unchanged = (key = "l", options: KeyboardEventInit = {}) => {
+      const event = colorKey(app, key, options);
+      expect(app.q!.entry).toEqual([]);
+      expect(event.defaultPrevented).toBe(false);
+    };
+    for (const phase of ["preview", "paused", "feedback"] as const) {
+      app.q!.phase = phase;
+      unchanged();
+    }
+    app.q!.phase = "answer";
+    for (const guard of ["helpOpen", "busy", "saveFailed"] as const) {
+      app[guard] = true;
+      unchanged();
+      app[guard] = false;
+    }
+    app.session!.ended = new Date().toISOString();
+    unchanged();
+    app.session!.ended = null;
+    app.screen = "home";
+    unchanged();
+    app.screen = "practice";
+    for (const modifier of ["ctrlKey", "altKey", "metaKey"])
+      unchanged("D", { [modifier]: true });
+    for (const tag of ["input", "textarea", "select"]) {
+      const input = document.createElement(tag);
+      app.root.append(input);
+      const event = new KeyboardEvent("keydown", {
+        key: "D",
+        bubbles: true,
+        cancelable: true,
+      });
+      input.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(false);
+      expect(app.q!.entry).toEqual([]);
+      input.remove();
+    }
+    for (const [key, choice] of [
+      ["L", "light"],
+      ["d", "dark"],
+    ]) {
+      const button = app.root.querySelector<HTMLButtonElement>(
+        `[data-color="${choice}"]`,
+      )!;
+      button.disabled = true;
+      unchanged(key);
+      button.disabled = false;
+    }
+    colorKey(app, "l");
+    expect(app.q!.entry).toEqual(["light"]);
+    colorKey(app, "d", { repeat: true });
+    expect(app.q!.entry).toEqual(["light"]);
+    expect(app.data.attempts).toHaveLength(0);
+    await app.end();
+  },
+);
+it("does not add L/D color shortcuts to Android", async () => {
+  const app = await colorShortcutApp("Android");
+  for (const key of ["l", "L", "d", "D"]) {
+    expect(colorKey(app, key).defaultPrevented).toBe(false);
+    expect(app.q!.entry).toEqual([]);
+    expect(app.q!.partial).toBe("");
+  }
+  expect(app.data.attempts).toHaveLength(0);
+  await app.end();
+});
+it.each(["Windows installed", "Windows portable"])(
+  "%s retains D as a file key in every coordinate drill",
+  async (edition) => {
+    const app = await colorShortcutApp(edition);
+    for (const skill of [
+      "name",
+      "neighbor",
+      "diagonal",
+      "line",
+      "neighbor-color",
+      "neighbors-all",
+    ] as const) {
+      await app.end();
+      Object.assign(app.data.settings, {
+        skills: [skill],
+        visibility: skill === "name" ? "visible" : "hidden",
+      });
+      await app.begin(false);
+      colorKey(app, "D");
+      expect(app.q!.partial).toBe("d");
+      colorKey(app, "1");
+      expect(app.q!.entry).toEqual(["d1"]);
+      expect(app.q!.colorChoice).toBeNull();
+      colorKey(app, "L");
+      expect(app.q!.entry).toEqual(["d1"]);
+      expect(app.q!.partial).toBe("");
+    }
+    await app.end();
   },
 );
 it("restarts in place and keeps only the latest report at the bottom of setup across reloads", async () => {
