@@ -2,6 +2,10 @@
 
 An offline chessboard memorization application for Windows and Android. Its main exercises ask you to name neighbors and diagonal rays from all 64 anchor squares, from either board orientation. There are no pieces, engines, accounts, analytics, subscriptions, or automatic synchronization.
 
+**[Watch the Board Recall demo on YouTube (1:04)](https://youtu.be/uwBpeA-uK_c)**
+
+Try naming a square, finding a neighbor with the board hidden, and tracing a diagonal from Black’s side. The demo shows both Windows and Android.
+
 ## Run
 
 - Windows installer: `release/windows-installer/Board Recall Setup.exe`. Installs for the current Windows user and creates a Start Menu shortcut.
