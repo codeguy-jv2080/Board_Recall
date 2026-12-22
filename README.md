@@ -6,6 +6,16 @@ An offline chessboard memorization application for Windows and Android. Its main
 
 Try naming a square, finding a neighbor with the board hidden, and tracing a diagonal from Black’s side. The demo shows both Windows and Android.
 
+## Screenshots
+
+Select any image to see it full size.
+
+| Practice setup | Timed square naming |
+| :---: | :---: |
+| [![Dark mode with the board and drill choices](docs/screenshots/practice-setup.png)](docs/screenshots/practice-setup.png) | [![Name the highlighted square with 57 seconds remaining](docs/screenshots/square-naming.png)](docs/screenshots/square-naming.png) |
+| **Diagonal recall from Black’s side** | **Android two-thumb keypad** |
+| [![Numbered path from d4 through e5, f6, g7 and h8](docs/screenshots/diagonal-recall.png)](docs/screenshots/diagonal-recall.png) | [![Three phone views showing the hidden board, entry of e5 and Dark, and the correct answer](docs/screenshots/android-keypad.png)](docs/screenshots/android-keypad.png) |
+
 ## Run
 
 - Windows installer: `release/windows-installer/Board Recall Setup.exe`. Installs for the current Windows user and creates a Start Menu shortcut.
